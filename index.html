@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Faskes BPJS Samarinda Ulu</title>
+    <!-- Memuat Leaflet.js -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-heat/dist/leaflet-heat.js"></script>
+    <!-- Menggunakan Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f1f1f1;
+            color: #333;
+        }
+
+        /* Navbar Styling */
+        #navbar {
+            background: linear-gradient(45deg, #008cba, #005f8b); /* Gradient background */
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            font-size: 32px;
+            font-weight: 600;
+            border-bottom: 3px solid #0077b6;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Box shadow for depth */
+            transition: all 0.3s ease;
+        }
+
+        #navbar:hover {
+            background: linear-gradient(45deg, #005f8b, #008cba); /* Hover effect */
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); /* Deeper shadow on hover */
+        }
+
+        .container {
+            display: flex;
+            justify-content: space-between;
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+
+        .map-container {
+            width: 60%;
+            height: 650px;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .info-container {
+            width: 35%;
+            font-size: 16px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .info-box h3 {
+            font-size: 28px;
+            color: #0077b6;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .info-box p {
+            font-size: 18px;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        /* Card Layout */
+        .card {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.3s ease-in-out;
+        }
+
+        .card:hover {
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h4 {
+            color: #0077b6;
+            margin-bottom: 10px;
+            font-size: 22px;
+            font-weight: 500;
+        }
+
+        /* Accordion Button */
+        .accordion {
+            background-color: #0077b6;
+            color: white;
+            cursor: pointer;
+            padding: 14px;
+            width: 100%;
+            border: none;
+            text-align: left;
+            outline: none;
+            font-size: 18px;
+            margin-top: 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+
+        .accordion:hover, .active {
+            background-color: #005f8b;
+        }
+
+        /* Accordion Panel */
+        .panel {
+            padding: 10px;
+            background-color: #f1f1f1;
+            display: none;
+            overflow: hidden;
+            margin-top: 10px;
+            border-radius: 5px;
+            transition: max-height 0.5s ease-out;
+        }
+
+        /* Dark Mode Styles */
+        body.dark-mode {
+            background-color: #121212;
+            color: white;
+        }
+
+        .dark-mode #navbar {
+            background-color: #333;
+            color: white;
+        }
+
+        .dark-mode .info-container {
+            background-color: #333;
+            color: white;
+        }
+
+        .dark-mode .map-container {
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Zoom Button */
+        .zoom-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .zoom-btn {
+            background-color: #0077b6;
+            color: white;
+            padding: 10px;
+            border: none;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+
+        .zoom-btn:hover {
+            background-color: #005f8b;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div id="navbar">
+        <h2>Dashboard Faskes BPJS Samarinda Ulu</h2>
+    </div>
+
+    <!-- Main Dashboard Content -->
+    <div class="container">
+
+        <!-- Map Container -->
+        <div class="map-container">
+            <iframe src="https://nova-nf.github.io/faskesbpjs/?zoom=12&center=-0.5862,117.1547" width="100%" height="100%"></iframe>
+        </div>
+
+        <!-- Information Box with Accordion -->
+        <div class="info-container">
+            <div class="card">
+                <h4>Manfaat Peta Faskes BPJS</h4>
+                <ul>
+                    <li><strong>Masyarakat:</strong> Memudahkan mencari fasilitas kesehatan BPJS terdekat.</li>
+                    <li><strong>Pemerintah/Instansi:</strong> Sebagai bahan evaluasi ketersediaan layanan BPJS di daerah.</li>
+                    <li><strong>Akademis:</strong> Sebagai contoh penerapan Sistem Informasi Geografis pada data kesehatan.</li>
+                </ul>
+            </div>
+
+            <button class="accordion">Apa itu Faskes BPJS?</button>
+            <div class="panel">
+                <p>Fasilitas Kesehatan BPJS adalah fasilitas medis yang bekerjasama dengan BPJS Kesehatan untuk memberikan layanan medis bagi peserta BPJS Kesehatan.</p>
+            </div>
+
+            <button class="accordion">Manfaat Faskes BPJS</button>
+            <div class="panel">
+                <p>Faskes BPJS memberikan layanan kesehatan yang terjangkau dan mudah diakses oleh seluruh peserta BPJS di seluruh wilayah Indonesia.</p>
+            </div>
+
+            <button class="accordion">Cara Menggunakan Peta</button>
+            <div class="panel">
+                <ul>
+                    <li>Gunakan peta untuk melihat persebaran fasilitas kesehatan BPJS di wilayah Samarinda Ulu.</li>
+                    <li>Klik pada ikon fasilitas kesehatan untuk melihat informasi detail seperti nama, alamat, dan jenis fasilitas.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Statistik Fasilitas Kesehatan (Bar Chart) -->
+        <div class="card" style="width: 100%; margin-top: 30px;">
+            <h4>Statistik Fasilitas Kesehatan</h4>
+            <canvas id="faskesChart"></canvas>
+        </div>
+
+    </div>
+
+    <script>
+        // Accordion functionality
+        var acc = document.getElementsByClassName("accordion");
+        for (var i = 0; i < acc.length; i++) {
+            acc[i].addEventListener("click", function() {
+                this.classList.toggle("active");
+                var panel = this.nextElementSibling;
+                if (panel.style.display === "block") {
+                    panel.style.display = "none";
+                } else {
+                    panel.style.display = "block";
+                }
+            });
+        }
+
+        // Data Statistik Fasilitas Kesehatan (Bar Chart)
+        const dataFasilitas = {
+            labels: ["Rumah Sakit", "Klinik", "Apotek", "Puskesmas"],
+            datasets: [{
+                label: "Jumlah Fasilitas Kesehatan",
+                data: [10, 5, 5, 5], // Jumlah berdasarkan jenis fasilitas
+                backgroundColor: ['#FF6F61', '#F7A05C', '#4CAF50', '#03A9F4'], // Warna untuk setiap jenis fasilitas
+                borderColor: ['#FF6F61', '#F7A05C', '#4CAF50', '#03A9F4'],
+                borderWidth: 1
+            }]
+        };
+
+        // Membuat Bar Chart dengan Chart.js
+        var ctx = document.getElementById('faskesChart').getContext('2d');
+        var faskesChart = new Chart(ctx, {
+            type: 'bar', // Jenis grafik (bar chart)
+            data: dataFasilitas,
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return tooltipItem.label + ': ' + tooltipItem.raw + ' Faskes'; // Menampilkan jumlah fasilitas
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
